@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>디자인 레퍼런스 — 통합안</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f5f7;
+      --card-bg: #ffffff;
+      --text-primary: #111;
+      --text-secondary: #666;
+      --text-muted: #999;
+      --accent: #4f46e5;
+      --accent-light: #ede9fe;
+      --badge-bg: #f0fdf4;
+      --badge-text: #16a34a;
+      --border: #e5e7eb;
+      --stat-icon-bg: #4f46e5;
+      --shadow: 0 8px 32px rgba(0,0,0,0.08);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f11;
+      --card-bg: #1a1a1f;
+      --text-primary: #f0f0f0;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #818cf8;
+      --accent-light: #1e1b4b;
+      --badge-bg: #14532d;
+      --badge-text: #4ade80;
+      --border: #2d2d35;
+      --stat-icon-bg: #818cf8;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 16px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── 레이아웃 비교 ── */
+    .comparison {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .compare-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compare-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .compare-label span {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 100px;
+      background: var(--border);
+    }
+
+    /* ── 카드 공통 ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 40px 32px 36px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    /* ── 다크모드 토글 ── */
+    .theme-toggle {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      font-size: 18px;
+      color: var(--text-primary);
+      transition: all 0.3s;
+      z-index: 100;
+    }
+
+    .theme-toggle:hover { transform: scale(1.1); }
+
+    /* ══════════════════════════════
+       디자인 1 — 오리지널 (서현우식)
+    ══════════════════════════════ */
+    .d1 .profile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .d1 .avatar-ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      padding: 3px;
+    }
+
+    .d1 .avatar-ring .inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--card-bg);
+      overflow: hidden;
+    }
+
+    .d1 .avatar-ring .inner img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .d1 .name { font-size: 26px; font-weight: 700; text-align: center; }
+    .d1 .title { font-size: 14px; color: var(--text-secondary); text-align: center; margin-top: 4px; }
+
+    .d1 .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin: 24px 0 28px;
+    }
+
+    .d1 .stat-item {
+      flex: 1;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .d1 .stat-item + .stat-item {
+      border-left: 1px solid var(--border);
+    }
+
+    .d1 .stat-item h4 { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; }
+    .d1 .stat-item p { font-size: 17px; font-weight: 700; }
+    .d1 .stat-item p.red { color: #ef4444; }
+
+    .d1 .cta {
+      width: 100%;
+      padding: 16px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .d1 .cta:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+    /* ══════════════════════════════
+       디자인 2 — 오리지널 (서다희식)
+    ══════════════════════════════ */
+    .d2 .profile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .d2 .avatar-ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #6366f1);
+      padding: 3px;
+    }
+
+    .d2 .avatar-ring .inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--card-bg);
+      overflow: hidden;
+    }
+
+    .d2 .avatar-ring .inner img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .d2 .name { font-size: 26px; font-weight: 700; text-align: center; }
+    .d2 .title { font-size: 14px; color: var(--text-secondary); text-align: center; margin-top: 4px; }
+
+    .d2 .company-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-top: 4px;
+    }
+
+    .d2 .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .d2 .stat-card {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      transition: background 0.3s;
+    }
+
+    .d2 .stat-card.span2 { grid-column: span 2; }
+
+    .d2 .stat-icon {
+      width: 36px; height: 36px;
+      background: var(--stat-icon-bg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .d2 .stat-card h4 { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .d2 .stat-card p { font-size: 14px; font-weight: 700; }
+
+    /* ══════════════════════════════
+       디자인 3 — 통합안 ✨
+    ══════════════════════════════ */
+    .d3 .profile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 그라디언트 링 — 두 디자인의 중간 톤 */
+    .d3 .avatar-ring {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+      padding: 3.5px;
+    }
+
+    .d3 .avatar-ring .inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--card-bg);
+      overflow: hidden;
+    }
+
+    .d3 .avatar-ring .inner img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .d3 .name { font-size: 28px; font-weight: 800; text-align: center; letter-spacing: -0.5px; }
+    .d3 .title { font-size: 14px; color: var(--text-secondary); text-align: center; margin-top: 4px; }
+
+    /* 서다희식 — 회사 뱃지 유지 */
+    .d3 .company-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-top: 6px;
+    }
+
+    /* 서현우식 — 수평 지표 (아이콘 추가) */
+    .d3 .stats-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      margin: 24px -4px 0;
+      background: var(--bg);
+      border-radius: 18px;
+      padding: 16px 8px;
+      transition: background 0.3s;
+    }
+
+    .d3 .stat-item {
+      flex: 1;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .d3 .stat-item + .stat-item {
+      border-left: 1px solid var(--border);
+    }
+
+    .d3 .stat-item .s-icon {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .d3 .stat-item h4 { font-size: 10px; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+    .d3 .stat-item p { font-size: 15px; font-weight: 800; }
+    .d3 .stat-item p.green { color: #16a34a; }
+
+    /* 서다희식 — 카드 그리드 (소형 3열) */
+    .d3 .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .d3 .detail-card {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      text-align: center;
+      transition: background 0.3s, transform 0.2s;
+      cursor: default;
+    }
+
+    .d3 .detail-card:hover { transform: translateY(-2px); }
+
+    .d3 .detail-card .d-icon {
+      width: 32px; height: 32px;
+      background: var(--stat-icon-bg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .d3 .detail-card h4 { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+    .d3 .detail-card p { font-size: 12px; font-weight: 700; line-height: 1.4; }
+
+    /* 서현우식 — 강한 CTA */
+    .d3 .cta-wrap {
+      margin-top: 20px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .d3 .cta {
+      flex: 1;
+      padding: 15px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .d3 .cta:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .d3 .cta-ghost {
+      padding: 15px 18px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .d3 .cta-ghost:hover { background: var(--accent-light); transform: translateY(-1px); }
+
+    /* ── 어노테이션 ── */
+    .annotation {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      line-height: 1.8;
+      transition: background 0.3s;
+    }
+
+    .annotation strong { color: var(--accent); }
+
+    /* ── 중간 화살표 ── */
+    .arrow-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 60px;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 48px;
+    }
+
+    .arrow-col svg { opacity: 0.4; }
+
+    @media (max-width: 768px) {
+      .comparison { flex-direction: column; }
+      .arrow-col { flex-direction: row; padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="theme-toggle" id="themeToggle" title="다크모드 전환">🌙</button>
+
+  <div class="comparison">
+
+    <!-- ── 디자인 1 ── -->
+    <div class="compare-col">
+      <div class="compare-label"><span>Design A — 심플·CTA 강조</span></div>
+      <div class="card d1">
+        <div class="profile-wrap">
+          <div class="avatar-ring">
+            <div class="inner">
+              <img src="https://placehold.co/120x120/f97316/ffffff?text=HW" alt="프로필" />
+            </div>
+          </div>
+          <div>
+            <h2 class="name">서현우</h2>
+            <p class="title">웹 퍼블리셔 &amp; 프론트엔드 개발자</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <h4>경력</h4>
+            <p>5년</p>
+          </div>
+          <div class="stat-item">
+            <h4>협력사</h4>
+            <p>16</p>
+          </div>
+          <div class="stat-item">
+            <h4>프로젝트</h4>
+            <p>+40</p>
+          </div>
+          <div class="stat-item">
+            <h4>상태</h4>
+            <p class="red">구직중</p>
+          </div>
+        </div>
+
+        <button class="cta" style="margin-top:28px;">CONTACT ME</button>
+      </div>
+      <div class="annotation">
+        ✅ <strong>장점:</strong> 빠른 스캔, 강한 CTA<br>
+        ❌ <strong>단점:</strong> 정보 부족, 신뢰도 낮음
+      </div>
+    </div>
+
+    <!-- ── 화살표 ── -->
+    <div class="arrow-col">
+      <svg width="20" height="40" viewBox="0 0 20 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 0 L10 30 M3 23 L10 32 L17 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>통합</span>
+    </div>
+
+    <!-- ── 디자인 3 통합안 ── -->
+    <div class="compare-col">
+      <div class="compare-label"><span>✨ 통합안 — 추천 레퍼런스</span></div>
+      <div class="card d3">
+        <div class="profile-wrap">
+          <div class="avatar-ring">
+            <div class="inner">
+              <img src="./서다희/서다희.png" alt="서다희 프로필" onerror="this.src='https://placehold.co/130x130/6366f1/ffffff?text=DH'" />
+            </div>
+          </div>
+          <div>
+            <h2 class="name">서다희</h2>
+            <p class="title">QA Engineer</p>
+          </div>
+          <!-- 서다희식 — 회사 뱃지 -->
+          <div class="company-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+            우아한형제들 재직중
+          </div>
+        </div>
+
+        <!-- 서현우식 — 수평 지표 (아이콘 보강) -->
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="s-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1 0-2.21-1.79-4-4-4s-4 1.79-4 4c0 .12.11.56.18 1H8c-1.11 0-2 .89-2 2v11c0 1.11.89 2 2 2h12c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/></svg>
+            </div>
+            <h4>경력</h4>
+            <p>2년 5개월</p>
+          </div>
+          <div class="stat-item">
+            <div class="s-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+            </div>
+            <h4>자격증</h4>
+            <p>ISTQB CTFL</p>
+          </div>
+          <div class="stat-item">
+            <div class="s-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            </div>
+            <h4>상태</h4>
+            <p class="green">재직중</p>
+          </div>
+        </div>
+
+        <!-- 서다희식 — 상세 카드 그리드 -->
+        <div class="detail-grid">
+          <div class="detail-card">
+            <div class="d-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99z"/></svg>
+            </div>
+            <h4>주력 분야</h4>
+            <p>APP · WebApp · Server</p>
+          </div>
+          <div class="detail-card">
+            <div class="d-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+            </div>
+            <h4>학력</h4>
+            <p>경기대학교</p>
+          </div>
+          <div class="detail-card">
+            <div class="d-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            </div>
+            <h4>방법론</h4>
+            <p>E2E · RBT · Grey Box</p>
+          </div>
+        </div>
+
+        <!-- 서현우식 — CTA (보조 버튼 추가) -->
+        <div class="cta-wrap">
+          <button class="cta">CONTACT ME</button>
+          <button class="cta-ghost">이력서 ↗</button>
+        </div>
+      </div>
+      <div class="annotation">
+        ✅ <strong>통합 포인트:</strong><br>
+        · 회사 뱃지 → 신뢰도 즉각 전달<br>
+        · 수평 지표 + 아이콘 → 빠른 스캔<br>
+        · 카드 그리드 → 세부 정보 구조화<br>
+        · 강한 CTA + 보조 버튼 → 전환율 향상
+      </div>
+    </div>
+
+    <!-- ── 화살표 ── -->
+    <div class="arrow-col">
+      <svg width="20" height="40" viewBox="0 0 20 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 0 L10 30 M3 23 L10 32 L17 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>통합</span>
+    </div>
+
+    <!-- ── 디자인 2 ── -->
+    <div class="compare-col">
+      <div class="compare-label"><span>Design B — 정보 풍부·신뢰도</span></div>
+      <div class="card d2">
+        <div class="profile-wrap">
+          <div class="avatar-ring">
+            <div class="inner">
+              <img src="./서다희/서다희.png" alt="서다희" onerror="this.src='https://placehold.co/120x120/a855f7/ffffff?text=DH'" />
+            </div>
+          </div>
+          <div>
+            <h2 class="name">서다희</h2>
+            <p class="title">QA Engineer</p>
+          </div>
+          <div class="company-badge">우아한형제들 재직중</div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card span2">
+            <div class="stat-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1 0-2.21-1.79-4-4-4s-4 1.79-4 4c0 .12.11.56.18 1H8c-1.11 0-2 .89-2 2v11c0 1.11.89 2 2 2h12c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/></svg>
+            </div>
+            <h4>경력</h4>
+            <p>2년 5개월</p>
+          </div>
+          <div class="stat-card span2">
+            <div class="stat-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99z"/></svg>
+            </div>
+            <h4>주력 분야</h4>
+            <p>APP · WebApp · Server</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+            </div>
+            <h4>학력</h4>
+            <p>경기대학교</p>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+            </div>
+            <h4>자격증</h4>
+            <p>ISTQB CTFL</p>
+          </div>
+          <div class="stat-card span2">
+            <div class="stat-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            </div>
+            <h4>방법론</h4>
+            <p>E2E · RBT · Grey Box</p>
+          </div>
+        </div>
+      </div>
+      <div class="annotation">
+        ✅ <strong>장점:</strong> 정보 풍부, 신뢰도 높음<br>
+        ❌ <strong>단점:</strong> CTA 없음, 전환율 낮음
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    let dark = false;
+
+    toggle.addEventListener('click', () => {
+      dark = !dark;
+      html.setAttribute('data-theme', dark ? 'dark' : '');
+      toggle.textContent = dark ? '☀️' : '🌙';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포트폴리오 UI/UX 분석 리포트</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #fff;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --orange: #f59e0b;
+      --green: #10b981;
+      --purple: #8b5cf6;
+      --red-bg: #fef2f2;
+      --orange-bg: #fffbeb;
+      --green-bg: #f0fdf4;
+      --blue-bg: #eff6ff;
+      --purple-bg: #f5f3ff;
+      --radius: 12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── 상단 헤더 ── */
+    .report-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      color: #fff;
+      padding: 60px 32px 48px;
+      text-align: center;
+    }
+    .report-header .badge {
+      display: inline-block;
+      background: rgba(59,130,246,0.3);
+      border: 1px solid rgba(59,130,246,0.6);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .report-header h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .report-header p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 15px;
+    }
+    .score-row {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+    .score-item {
+      text-align: center;
+    }
+    .score-item .score-num {
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .score-item .score-label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .score-good { color: #34d399; }
+    .score-warn { color: #fbbf24; }
+    .score-bad  { color: #f87171; }
+
+    /* ── 목차 ── */
+    .toc {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .toc-item:hover { border-color: var(--blue); color: var(--blue); }
+    .toc-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── 섹션 레이아웃 ── */
+    .section {
+      max-width: 960px;
+      margin: 0 auto 60px;
+      padding: 0 24px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-title .icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .section-title .severity {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .sev-high { background: var(--red-bg); color: var(--red); }
+    .sev-mid  { background: var(--orange-bg); color: var(--orange); }
+    .sev-low  { background: var(--blue-bg); color: var(--blue); }
+    .sev-good { background: var(--green-bg); color: var(--green); }
+
+    /* ── 카드 ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card.issue-high { border-left: 4px solid var(--red); }
+    .card.issue-mid  { border-left: 4px solid var(--orange); }
+    .card.issue-low  { border-left: 4px solid var(--blue); }
+    .card.issue-good { border-left: 4px solid var(--green); }
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .card .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .tag-high   { background: var(--red-bg);    color: var(--red); }
+    .tag-mid    { background: var(--orange-bg); color: var(--orange); }
+    .tag-low    { background: var(--blue-bg);   color: var(--blue); }
+    .tag-good   { background: var(--green-bg);  color: var(--green); }
+    .tag-purple { background: var(--purple-bg); color: var(--purple); }
+
+    /* ── Before/After 비교 ── */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .compare-panel {
+      padding: 16px;
+    }
+    .compare-panel.before {
+      background: #fef2f2;
+      border-right: 1px solid var(--border);
+    }
+    .compare-panel.after { background: #f0fdf4; }
+    .compare-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      margin: 0 0 8px;
+      display: block;
+    }
+    .compare-label.before { color: var(--red); }
+    .compare-label.after  { color: var(--green); }
+    .compare pre {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    /* ── 우선순위 매트릭스 ── */
+    .matrix {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .matrix table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .matrix th, .matrix td {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .matrix th {
+      background: #f9fafb;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .matrix tr:last-child td { border-bottom: none; }
+    .priority-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .pill-1 { background: var(--red-bg);    color: var(--red); }
+    .pill-2 { background: var(--orange-bg); color: var(--orange); }
+    .pill-3 { background: var(--blue-bg);   color: var(--blue); }
+    .pill-4 { background: #f3f4f6;          color: var(--muted); }
+
+    /* ── 색상 팔레트 시각화 ── */
+    .palette-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .swatch-color {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .swatch-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .swatch-hex {
+      font-size: 9px;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    /* ── 체크리스트 ── */
+    .checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .check-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .checklist li strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .checklist li span { color: var(--muted); font-size: 12px; }
+
+    /* ── 반응형 ── */
+    @media (max-width: 600px) {
+      .score-row { gap: 20px; }
+      .compare { grid-template-columns: 1fr; }
+      .compare-panel.before { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    /* ── 구분선 ── */
+    .divider {
+      max-width: 960px;
+      margin: 0 auto 60px;
+      padding: 0 24px;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Callout ── */
+    .callout {
+      background: var(--blue-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 13px;
+      color: #1d4ed8;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+    .callout strong { color: #1e40af; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ 헤더 ══════════ -->
+<div class="report-header">
+  <div class="badge">UI/UX Design Audit Report</div>
+  <h1>포트폴리오 디자인 분석 리포트</h1>
+  <p>서다희 QA 포트폴리오 · 전문가 관점 분석 &amp; 개선안</p>
+  <div class="score-row">
+    <div class="score-item">
+      <div class="score-num score-good">82</div>
+      <div class="score-label">전체 완성도</div>
+    </div>
+    <div class="score-item">
+      <div class="score-num score-warn">68</div>
+      <div class="score-label">다크모드 완성도</div>
+    </div>
+    <div class="score-item">
+      <div class="score-num score-warn">71</div>
+      <div class="score-label">접근성(A11y)</div>
+    </div>
+    <div class="score-item">
+      <div class="score-num score-good">90</div>
+      <div class="score-label">반응형 지원</div>
+    </div>
+    <div class="score-item">
+      <div class="score-num score-good">88</div>
+      <div class="score-label">인터랙션 품질</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 목차 ══════════ -->
+<div class="toc">
+  <div class="toc-grid">
+    <a class="toc-item" href="#dark-mode"><span class="toc-dot" style="background:var(--red)"></span>다크모드 문제</a>
+    <a class="toc-item" href="#typography"><span class="toc-dot" style="background:var(--orange)"></span>타이포그래피</a>
+    <a class="toc-item" href="#card-content"><span class="toc-dot" style="background:var(--orange)"></span>프로젝트 카드</a>
+    <a class="toc-item" href="#contact"><span class="toc-dot" style="background:var(--orange)"></span>Contact 접근성</a>
+    <a class="toc-item" href="#wing-nav"><span class="toc-dot" style="background:var(--blue)"></span>사이드 내비게이션</a>
+    <a class="toc-item" href="#glow"><span class="toc-dot" style="background:var(--blue)"></span>프로필 글로우</a>
+    <a class="toc-item" href="#good-things"><span class="toc-dot" style="background:var(--green)"></span>잘 된 점</a>
+    <a class="toc-item" href="#priority"><span class="toc-dot" style="background:var(--purple)"></span>우선순위 정리</a>
+  </div>
+</div>
+
+<!-- ══════════ 1. 다크모드 ══════════ -->
+<div class="section" id="dark-mode">
+  <div class="section-title">
+    <div class="icon" style="background:var(--red-bg);color:var(--red)">🌙</div>
+    <h2>다크모드 구현 불완전</h2>
+    <span class="severity sev-high">HIGH</span>
+  </div>
+
+  <div class="card-grid">
+    <div class="card issue-high">
+      <span class="tag tag-high">심각</span>
+      <h4>카드 하단 배경색 충돌</h4>
+      <p>
+        <code>--card-bottom</code>이 다크모드에서 <code>#f0f0f0</code>(밝은 회색)으로 설정되어, 
+        어두운 배경(rgb 53,53,53) 위에 밝은 카드 하단이 <strong>눈에 튀는 불조화</strong>를 만듭니다.
+        라이트 모드용 값이 그대로 유지된 상태입니다.
+      </p>
+      <div class="compare">
+        <div class="compare-panel before">
+          <span class="compare-label before">현재 (dark-mod)</span>
+          <pre>--card-bottom: #f0f0f0;
+/* 어두운 배경에 밝은 카드 하단 */</pre>
+        </div>
+        <div class="compare-panel after">
+          <span class="compare-label after">개선안</span>
+          <pre>--card-bottom: #3d3d3d;
+/* 배경보다 살짝 밝은 중간 톤 */</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card issue-high">
+      <span class="tag tag-high">심각</span>
+      <h4>사이드 Wing 네비 고립 문제</h4>
+      <p>
+        다크모드에서 <code>.wing</code>을 <code>#f7f7f7</code>로 강제 고정해 
+        밝은 패널이 어두운 배경 위에 떠있는 것처럼 보입니다. 
+        사이드바만 라이트 모드처럼 보여 <strong>시각적 일관성 파괴</strong>.
+      </p>
+      <div class="compare">
+        <div class="compare-panel before">
+          <span class="compare-label before">현재</span>
+          <pre>.dark-mod .wing {
+  background: #f7f7f7 !important;
+  /* 강제 밝은 배경 */
+}</pre>
+        </div>
+        <div class="compare-panel after">
+          <span class="compare-label after">개선안</span>
+          <pre>.dark-mod .wing {
+  background: #2a2a2a;
+  border-color: rgba(255,255,255,0.15);
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card issue-mid">
+      <span class="tag tag-mid">주의</span>
+      <h4>Skills 섹션 색상 불조화</h4>
+      <p>
+        <code>.my-skill</code>이 <code>#888</code>(중간 회색) 배경을 가지고,
+        그 안의 <code>.icons</code>는 <code>#fff</code>(흰색)로 강제 설정됩니다.
+        배경색 대비가 과해 <strong>명함처럼 고립된 카드</strong>가 되어버립니다.
+      </p>
+    </div>
+
+    <div class="card issue-mid">
+      <span class="tag tag-mid">주의</span>
+      <h4>경계선(border) 다크모드 미처리</h4>
+      <p>
+        <code>.grid-card</code>의 <code>border: 1px solid var(--line)</code>는 
+        다크모드에서 <code>rgba(255,255,255,0.35)</code>로 바뀌지만,
+        카드 자체 배경이 변수로 처리되지 않아 
+        라이트 배경 위에 반투명 흰 테두리가 거의 보이지 않는 경우가 생깁니다.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════ 2. 타이포그래피 ══════════ -->
+<div class="section" id="typography">
+  <div class="section-title">
+    <div class="icon" style="background:var(--orange-bg);color:var(--orange)">Aa</div>
+    <h2>타이포그래피 & 시맨틱 구조</h2>
+    <span class="severity sev-mid">MID</span>
+  </div>
+
+  <div class="card-grid">
+    <div class="card issue-high">
+      <span class="tag tag-high">시맨틱</span>
+      <h4>Heading 레벨 역전 현상</h4>
+      <p>
+        가장 중요한 콘텐츠(이름)에 <code>&lt;h5&gt;</code>(최소 헤딩),
+        통계 항목에 <code>&lt;h3&gt;</code>, Skills 제목에 <code>&lt;h1&gt;</code>이 사용됩니다.
+        <strong>스크린리더와 SEO 모두에 혼란</strong>을 줍니다.
+        시각적 크기와 시맨틱 헤딩 레벨이 완전히 반대입니다.
+      </p>
+      <div class="compare">
+        <div class="compare-panel before">
+          <span class="compare-label before">현재 구조</span>
+          <pre>h5 → "서다희" (이름, 28px)
+h3 → "경력 / 프로젝트 / 상태"
+h5 → "2년 5개월"
+h1 → "SKILLS" (섹션 내부)
+h3 → "App / 배민클럽"</pre>
+        </div>
+        <div class="compare-panel after">
+          <span class="compare-label after">개선안</span>
+          <pre>h1 → "서다희" (이름)
+p.label → "경력 / 프로젝트"
+p.value → "2년 5개월"
+h2 → "SKILLS" 
+h3 → "App / 배민클럽"</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card issue-mid">
+      <span class="tag tag-mid">가독성</span>
+      <h4>직함(Role) 너무 단순</h4>
+      <p>
+        <code>"QA"</code> 한 단어로만 표시되어 있어 
+        방문자에게 전문성이 충분히 전달되지 않습니다.
+        <strong>"QA Engineer"</strong> 또는 <strong>"QA · 우아한형제들"</strong>처럼
+        구체적이고 신뢰감을 주는 표현으로 변경을 권장합니다.
+      </p>
+    </div>
+
+    <div class="card issue-low">
+      <span class="tag tag-low">미세조정</span>
+      <h4>프로필 통계 폰트 위계</h4>
+      <p>
+        통계 항목의 라벨(<code>h3</code>, 16-20px)이 값(<code>h5</code>, 16px)보다 
+        크거나 같아 시각적 위계가 없습니다. 
+        라벨은 소형 캡션으로, <strong>값은 크고 굵게</strong> 표시해야 
+        스캔 속도가 빨라집니다.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════ 3. 프로젝트 카드 ══════════ -->
+<div class="section" id="card-content">
+  <div class="section-title">
+    <div class="icon" style="background:var(--orange-bg);color:var(--orange)">📋</div>
+    <h2>프로젝트 카드 콘텐츠 &amp; 레이아웃</h2>
+    <span class="severity sev-mid">MID</span>
+  </div>
+
+  <div class="card-grid">
+    <div class="card issue-high">
+      <span class="tag tag-high">콘텐츠</span>
+      <h4>meta 텍스트 불릿 포인트 미처리</h4>
+      <p>
+        줄바꿈 <code>"-"</code>로 목록처럼 보이게 했지만 실제 <code>&lt;ul&gt;&lt;li&gt;</code>가 아닙니다.
+        <code>white-space: pre-line</code>과 HTML 내 줄바꿈이 혼용되어 
+        <strong>렌더링이 불안정</strong>합니다. 특히 좁은 카드에서 대시(-)가 다음 줄로 밀립니다.
+        실제 목록 마크업 사용을 권장합니다.
+      </p>
+      <div class="compare">
+        <div class="compare-panel before">
+          <span class="compare-label before">현재</span>
+          <pre>&lt;p class="meta"&gt;
+  - E2E 검증
+  - Nowbar 로직 검증
+&lt;/p&gt;</pre>
+        </div>
+        <div class="compare-panel after">
+          <span class="compare-label after">개선안</span>
+          <pre>&lt;ul class="meta-list"&gt;
+  &lt;li&gt;E2E 검증&lt;/li&gt;
+  &lt;li&gt;Nowbar 로직 검증&lt;/li&gt;
+&lt;/ul&gt;</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card issue-mid">
+      <span class="tag tag-mid">UX</span>
+      <h4>카드에 날짜/기간 정보 없음</h4>
+      <p>
+        프로젝트 카드에 수행 기간이 없어 경력의 타임라인이 보이지 않습니다.
+        <strong>"2024.03 ~ 2024.06"</strong> 형태의 기간 뱃지 또는 
+        연도 표시를 추가하면 경력의 깊이가 시각적으로 전달됩니다.
+      </p>
+    </div>
+
+    <div class="card issue-mid">
+      <span class="tag tag-mid">레이아웃</span>
+      <h4>이미지 높이 고정(220px)의 한계</h4>
+      <p>
+        <code>grid-img</code>가 <code>height: 220px</code>으로 고정되어 있어
+        3열 그리드에서 카드 너비가 좁아질 경우 이미지 비율이 극단적으로 세로형이 됩니다.
+        <code>aspect-ratio: 4/3</code> 또는 <code>16/9</code>으로 비율 기반 높이를 권장합니다.
+      </p>
+      <div class="compare">
+        <div class="compare-panel before">
+          <span class="compare-label before">현재</span>
+          <pre>.grid-img {
+  height: 220px;
+  /* 고정 높이 */
+}</pre>
+        </div>
+        <div class="compare-panel after">
+          <span class="compare-label after">개선안</span>
+          <pre>.grid-img {
+  aspect-ratio: 4 / 3;
+  height: auto;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card issue-low">
+      <span class="tag tag-low">디테일</span>
+      <h4>카드 hover 인터랙션 일관성</h4>
+      <p>
+        현재 hover 시 테두리만 파란색으로 변하는데,
+        <code>box-shadow</code>를 추가하면 더 입체감 있는 리프트(lift) 효과를 줄 수 있습니다.
+        이미지 스케일 업 효과는 이미 잘 구현되어 있습니다.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════ 4. Contact 접근성 ══════════ -->
+<div class="section" id="contact">
+  <div class="section-title">
+    <div class="icon" style="background:var(--orange-bg);color:var(--orange)">📱</div>
+    <h2>Contact 섹션 — 접근성 &amp; 모바일</h2>
+    <span class="severity sev-mid">MID</span>
+  </div>
+
+  <div class="card-grid">
+    <div class="card issue-high">
+      <span class="tag tag-high">접근성</span>
+      <h4>호버 전용 인터랙션 — 모바일 불가</h4>
+      <p>
+        SNS 링크들이 <code>:hover</code>로만 표시되는 "셔터" 방식을 사용합니다.
+        터치 스크린에서는 <strong>hover가 작동하지 않아</strong> SNS 링크에 접근이 불가능합니다.
+        <code>:focus-within</code>을 추가하거나, 모바일에서 클릭 토글 방식으로 전환을 권장합니다.
+      </p>
+      <div class="compare">
+        <div class="compare-panel before">
+          <span class="compare-label before">현재 CSS</span>
+          <pre>.contact:hover .shutter {
+  bottom: 60px;
+}
+/* 터치 환경에서 작동 안 함 */</pre>
+        </div>
+        <div class="compare-panel after">
+          <span class="compare-label after">개선안</span>
+          <pre>.contact:hover .shutter,
+.contact:focus-within .shutter,
+.contact.is-open .shutter {
+  bottom: 60px;
+}
+/* JS로 click 토글도 추가 */</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card issue-mid">
+      <span class="tag tag-mid">일관성</span>
+      <h4>SNS 아이콘 스타일 불일치</h4>
+      <p>
+        GitHub만 실제 SVG 아이콘을 사용하고, 나머지(카카오·LinkedIn·블로그)는
+        텍스트 문자("K", "in", "B")로 대체되어 있습니다.
+        일관된 아이콘 세트 사용(예: Simple Icons CDN)을 권장합니다.
+      </p>
+    </div>
+
+    <div class="card issue-low">
+      <span class="tag tag-low">UX</span>
+      <h4>CTA 의도 불명확</h4>
+      <p>
+        "CONTACT ME" 텍스트가 버튼처럼 보이지 않아 
+        <strong>호버해야 한다는 인지 단서가 없습니다.</strong>
+        아래 화살표 아이콘(↓) 또는 살짝 투명도 애니메이션으로 
+        인터랙티브임을 암시하면 발견 가능성이 높아집니다.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════ 5. Wing 네비게이션 ══════════ -->
+<div class="section" id="wing-nav">
+  <div class="section-title">
+    <div class="icon" style="background:var(--blue-bg);color:var(--blue)">🗂️</div>
+    <h2>사이드 Wing 네비게이션</h2>
+    <span class="severity sev-low">LOW</span>
+  </div>
+
+  <div class="card-grid">
+    <div class="card issue-mid">
+      <span class="tag tag-mid">UX</span>
+      <h4>서브메뉴 활성 항목 표시 없음</h4>
+      <p>
+        스크롤에 따라 최상위 회사(우아한형제들/IGS/국비)만 <code>current</code> 상태가 되고,
+        <strong>App / 배민클럽 / 쿠폰 같은 서브 항목은 활성 상태가 없습니다.</strong>
+        스크롤 위치에 맞춰 서브 항목도 하이라이트되면 현재 위치 파악이 쉬워집니다.
+      </p>
+    </div>
+
+    <div class="card issue-low">
+      <span class="tag tag-low">레이아웃</span>
+      <h4>모바일 가로형 Wing 가독성</h4>
+      <p>
+        900px 이하에서 Wing이 가로(flex-row)로 전환되는데,
+        서브메뉴까지 펼쳐지면 줄바꿈이 많아져 어수선해집니다.
+        모바일에서는 아코디언(Accordion) 방식이나 
+        <strong>스크롤 가능한 수평 탭</strong>이 더 적합합니다.
+      </p>
+    </div>
+
+    <div class="card issue-low">
+      <span class="tag tag-low">키보드</span>
+      <h4>Arrow Key 탭 이동 미구현</h4>
+      <p>
+        <code>role="tab"</code>이 설정된 탭은 ARIA 명세상 
+        <strong>방향키(←→)로 탭 간 이동</strong>이 되어야 합니다.
+        현재는 Tab/Enter만 지원되어 키보드 사용자에게 불편합니다.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════ 6. 프로필 글로우 ══════════ -->
+<div class="section" id="glow">
+  <div class="section-title">
+    <div class="icon" style="background:var(--purple-bg);color:var(--purple)">✨</div>
+    <h2>프로필 글로우 색상 제어</h2>
+    <span class="severity sev-low">LOW</span>
+  </div>
+
+  <div class="card-grid">
+    <div class="card issue-mid">
+      <span class="tag tag-mid">시각</span>
+      <h4>완전 랜덤 색상 — 미적 위험 요소</h4>
+      <p>
+        현재 2초마다 <code>Math.random()</code>으로 완전 무작위 hex 색상을 생성합니다.
+        <strong>탁하거나, 검거나, 형광색</strong>이 나올 수 있어
+        포트폴리오의 세련된 인상을 해칠 수 있습니다.
+        사전에 정의한 브랜드 컬러 팔레트에서만 랜덤 선택하는 방식을 권장합니다.
+      </p>
+      <div class="compare">
+        <div class="compare-panel before">
+          <span class="compare-label before">현재 — 완전 무작위</span>
+          <pre>const n = Math.floor(
+  Math.random() * 0x1000000
+);
+// 아무 색상이나 나올 수 있음</pre>
+        </div>
+        <div class="compare-panel after">
+          <span class="compare-label after">개선안 — 큐레이션 팔레트</span>
+          <pre>const palette = [
+  "#3584f9","#a855f7",
+  "#ec4899","#06b6d4",
+  "#10b981","#f59e0b"
+];
+const pick = palette[
+  Math.floor(Math.random()*palette.length)
+];</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card issue-low">
+      <span class="tag tag-low">성능</span>
+      <h4>setInterval 정리 미처리</h4>
+      <p>
+        <code>setInterval</code>이 반환값을 저장하지 않아 
+        페이지 전환 시(SPA 환경 등) 메모리 누수 가능성이 있습니다.
+        <code>const glowTimer = setInterval(...)</code>로 저장 후
+        필요 시 <code>clearInterval</code> 처리를 권장합니다.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════ 7. 잘 된 점 ══════════ -->
+<div class="section" id="good-things">
+  <div class="section-title">
+    <div class="icon" style="background:var(--green-bg);color:var(--green)">✅</div>
+    <h2>잘 된 점 — Keep 요소</h2>
+    <span class="severity sev-good">GOOD</span>
+  </div>
+
+  <ul class="checklist">
+    <li>
+      <span class="check-icon">🎨</span>
+      <div>
+        <strong>Pretendard 폰트 선택</strong>
+        <span>한국어 포트폴리오에 최적화된 폰트. 굵기 위계도 잘 활용되어 있습니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">📐</span>
+      <div>
+        <strong>500px 중앙 히어로 레이아웃</strong>
+        <span>헤더 섹션이 500px로 제한되어 집중감 있는 포커스를 줍니다. 여백감도 적절합니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">🔄</span>
+      <div>
+        <strong>다크/라이트 토글 + localStorage 지속</strong>
+        <span>테마 선택이 새로고침 후에도 유지되는 것은 훌륭한 UX입니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">📱</span>
+      <div>
+        <strong>반응형 브레이크포인트 (3단계)</strong>
+        <span>900px, 600px, 520px 세 단계의 반응형이 잘 구성되어 있습니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">♿</span>
+      <div>
+        <strong>ARIA 레이블 및 role 속성</strong>
+        <span>탭, 버튼, 이미지에 aria-label, role="tab/region"이 대체로 잘 적용되어 있습니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">🖱️</span>
+      <div>
+        <strong>카드 이미지 호버 스케일 업</strong>
+        <span>transform: scale(1.08)과 0.5s transition이 부드럽고 세련된 인터랙션을 만듭니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">🔝</span>
+      <div>
+        <strong>Sticky 사이드바 + 맨 위로 버튼 통합</strong>
+        <span>wing 아래 "맨 위로" 버튼이 sticky 배너 안에 포함되어 항상 접근 가능합니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">⚡</span>
+      <div>
+        <strong>prefers-reduced-motion 대응</strong>
+        <span>모션 감소 설정을 존중하는 CSS 미디어쿼리가 구현되어 있어 접근성이 높습니다.</span>
+      </div>
+    </li>
+    <li>
+      <span class="check-icon">💬</span>
+      <div>
+        <strong>디바이스 뱃지 툴팁 시스템</strong>
+        <span>APP/PC/MO 뱃지의 &lt;template&gt; 기반 툴팁은 깔끔하고 재사용성이 좋습니다.</span>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════ 8. 우선순위 매트릭스 ══════════ -->
+<div class="section" id="priority">
+  <div class="section-title">
+    <div class="icon" style="background:var(--purple-bg);color:var(--purple)">🎯</div>
+    <h2>개선 우선순위 정리</h2>
+    <span class="severity" style="background:var(--purple-bg);color:var(--purple)">ACTION PLAN</span>
+  </div>
+
+  <div class="matrix">
+    <table>
+      <thead>
+        <tr>
+          <th>우선순위</th>
+          <th>항목</th>
+          <th>영향 범위</th>
+          <th>난이도</th>
+          <th>파일</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="priority-pill pill-1">🔴 즉시</span></td>
+          <td>다크모드 카드 배경(<code>--card-bottom</code>) 수정</td>
+          <td>모든 프로젝트 카드</td>
+          <td>⭐ 쉬움</td>
+          <td><code>styles.css</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-1">🔴 즉시</span></td>
+          <td>Wing 다크모드 강제 밝은 배경 수정</td>
+          <td>사이드 내비게이션</td>
+          <td>⭐ 쉬움</td>
+          <td><code>styles.css</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-2">🟠 빠른 시일</span></td>
+          <td>Contact 모바일 접근성(focus/click 토글)</td>
+          <td>모바일 사용자 전체</td>
+          <td>⭐⭐ 보통</td>
+          <td><code>styles.css + script.js</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-2">🟠 빠른 시일</span></td>
+          <td>meta 불릿 → 실제 ul/li 마크업</td>
+          <td>프로젝트 카드 내용</td>
+          <td>⭐ 쉬움</td>
+          <td><code>index.html + styles.css</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-2">🟠 빠른 시일</span></td>
+          <td>글로우 색상 큐레이션 팔레트로 제한</td>
+          <td>히어로 섹션 비주얼</td>
+          <td>⭐ 쉬움</td>
+          <td><code>script.js</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-3">🔵 여유 있을 때</span></td>
+          <td>Heading 시맨틱 레벨 재정렬</td>
+          <td>SEO, 접근성</td>
+          <td>⭐⭐ 보통</td>
+          <td><code>index.html + styles.css</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-3">🔵 여유 있을 때</span></td>
+          <td>이미지 aspect-ratio 기반으로 변경</td>
+          <td>카드 레이아웃</td>
+          <td>⭐ 쉬움</td>
+          <td><code>styles.css</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-3">🔵 여유 있을 때</span></td>
+          <td>Wing 서브메뉴 스크롤 활성 동기화</td>
+          <td>내비게이션 UX</td>
+          <td>⭐⭐⭐ 어려움</td>
+          <td><code>script.js</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-4">⚪ 선택적</span></td>
+          <td>직함 "QA" → "QA Engineer" 보강</td>
+          <td>첫인상/브랜딩</td>
+          <td>⭐ 쉬움</td>
+          <td><code>index.html</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-4">⚪ 선택적</span></td>
+          <td>프로젝트 카드 기간 정보 추가</td>
+          <td>포트폴리오 신뢰도</td>
+          <td>⭐ 쉬움</td>
+          <td><code>index.html</code></td>
+        </tr>
+        <tr>
+          <td><span class="priority-pill pill-4">⚪ 선택적</span></td>
+          <td>SNS 아이콘 통일 (Simple Icons 사용)</td>
+          <td>Contact 섹션 비주얼</td>
+          <td>⭐⭐ 보통</td>
+          <td><code>index.html</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>💡 한 줄 요약:</strong>
+    기술적 구현 수준과 인터랙션 품질은 이미 포트폴리오로서 훌륭합니다.
+    <strong>다크모드 색상 일관성</strong>과 <strong>모바일 Contact 접근성</strong> 두 가지만 수정해도
+    전체 완성도 점수가 크게 올라갑니다. 나머지는 디테일 다듬기 수준입니다.
+  </div>
+</div>
+
+<footer style="text-align:center;padding:40px 20px;background:#1a1a2e;color:#64748b;font-size:13px;">
+  <p style="margin:0">포트폴리오 UI/UX 분석 리포트 · 2026.03.30</p>
+</footer>
+
+</body>
+</html>

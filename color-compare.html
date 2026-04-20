@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>컬러 비교 — 3가지 중간 색상</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, system-ui, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+    }
+
+    /* ── 헤더 ── */
+    .page-header {
+      background: #1a1a2e;
+      padding: 40px 32px 32px;
+      text-align: center;
+      color: #fff;
+    }
+    .page-header h1 { margin: 0 0 8px; font-size: clamp(20px, 4vw, 28px); font-weight: 700; }
+    .page-header p  { margin: 0; color: #94a3b8; font-size: 13px; }
+
+    /* ── 메인 컬럼 레이아웃 ── */
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      max-width: 1200px;
+      margin: 40px auto 60px;
+      padding: 0 24px;
+      gap: 20px;
+    }
+
+    /* ── 컬러 컬럼 ── */
+    .color-col {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid transparent;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .color-col:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+    }
+    .color-col.selected {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.15);
+    }
+
+    /* ── 컬러 헤더 바 ── */
+    .col-header {
+      padding: 24px 20px 20px;
+      color: #fff;
+      position: relative;
+    }
+    .col-rank {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .col-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .col-hex {
+      font-size: 13px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      opacity: 0.85;
+      margin: 0 0 12px;
+    }
+    .col-desc {
+      font-size: 12px;
+      opacity: 0.9;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .swatch-strip {
+      display: flex;
+      margin-top: 16px;
+      border-radius: 6px;
+      overflow: hidden;
+      height: 28px;
+    }
+    .swatch-strip div { flex: 1; }
+
+    /* ── 포트폴리오 미리보기 ── */
+    .preview-area {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .preview-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+
+    /* 히어로 섹션 미리보기 */
+    .mini-hero {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    .mini-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: #e5e7eb;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .mini-avatar-glow {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      opacity: 0.5;
+      filter: blur(4px);
+      z-index: -1;
+    }
+    .mini-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+    .mini-role {
+      font-size: 11px;
+      color: #9ca3af;
+      margin: 0 0 10px;
+    }
+    .mini-stats {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 10px;
+    }
+    .mini-stat {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      color: #6b7280;
+      border-right: 1px solid #e5e7eb;
+      padding: 0 6px;
+    }
+    .mini-stat:last-child { border-right: none; }
+    .mini-stat strong { display: block; font-size: 11px; color: #374151; }
+
+    /* CONTACT 버튼 */
+    .mini-contact {
+      margin-top: 10px;
+      border-radius: 6px;
+      padding: 8px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+
+    /* 네비 탭 미리보기 */
+    .mini-nav {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+    .mini-nav-inner {
+      display: flex;
+      border-bottom: 2px solid #e5e7eb;
+      position: relative;
+      background: #fff;
+    }
+    .mini-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+      position: relative;
+    }
+    .mini-tab.active {
+      color: var(--accent);
+    }
+    .mini-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    /* 프로젝트 카드 미리보기 */
+    .mini-card-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mini-pcard {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+    .mini-pcard:hover { border-color: var(--accent); }
+    .mini-pcard-img {
+      height: 42px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .mini-pcard-body {
+      padding: 6px 8px;
+      background: #f9fafb;
+    }
+    .mini-pcard-title {
+      font-size: 9px;
+      font-weight: 700;
+      color: #374151;
+      margin: 0 0 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-pcard-period {
+      font-size: 8px;
+      color: #9ca3af;
+      margin: 0 0 3px;
+    }
+    .mini-pcard-hint {
+      font-size: 8px;
+      margin: 0;
+    }
+
+    /* 플립 뒷면 */
+    .mini-back-card {
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #fff;
+      min-height: 82px;
+    }
+    .mini-back-chip {
+      font-size: 8px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 2px 6px;
+      align-self: flex-start;
+    }
+    .mini-back-ttl {
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .mini-back-li {
+      font-size: 8px;
+      opacity: 0.85;
+      line-height: 1.4;
+      padding-left: 8px;
+      position: relative;
+    }
+    .mini-back-li::before { content: "–"; position: absolute; left: 0; opacity: 0.7; }
+
+    /* 칩/배지 */
+    .mini-chip-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .mini-chip-item {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    /* 클로징 CTA */
+    .mini-cta {
+      border-radius: 8px;
+      padding: 10px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 스킬 아이콘 */
+    .mini-skills {
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+    }
+    .mini-skills-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+    .mini-skill-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .mini-skill-item {
+      text-align: center;
+      font-size: 8px;
+      color: #6b7280;
+    }
+    .mini-skill-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #e5e7eb;
+      margin: 0 auto 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* 다크모드 프리뷰 */
+    .dark-preview {
+      background: rgb(53,53,53);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .dark-preview .mini-pcard {
+      background: rgb(65,65,65);
+      border-color: rgba(255,255,255,0.15);
+    }
+    .dark-preview .mini-pcard-img {
+      background: rgb(80,80,80);
+    }
+    .dark-preview .mini-pcard-body {
+      background: rgb(60,60,60);
+    }
+    .dark-preview .mini-pcard-title { color: #fff; }
+    .dark-preview .mini-pcard-period { color: rgba(255,255,255,0.5); }
+    .dark-preview .mini-pcard-hint { color: rgba(255,255,255,0.4); }
+    .dark-preview .mini-nav { border-color: rgba(255,255,255,0.2); }
+    .dark-preview .mini-nav-inner { background: rgb(53,53,53); border-bottom-color: rgba(255,255,255,0.2); }
+    .dark-preview .mini-tab { color: rgba(255,255,255,0.4); }
+
+    /* 적용 버튼 */
+    .apply-btn {
+      display: block;
+      width: calc(100% - 40px);
+      margin: 0 20px 20px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .apply-btn:hover { opacity: 0.88; }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a1a2e;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 700px) {
+      .columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>3가지 중간 색상 비교</h1>
+  <p>Teal + Indigo 사이 — 포트폴리오 실제 UI에 적용된 모습</p>
+</div>
+
+<div class="columns" id="columns">
+
+  <!-- ══ 1. Royal Cobalt ══ -->
+  <div class="color-col" id="col-cobalt" style="--accent:#1772c8" onclick="selectCol(this)">
+    <div class="col-header" style="background: linear-gradient(135deg, #1050a0, #1772c8)">
+      <span class="col-rank">⭐ 추천</span>
+      <p class="col-name">Royal Cobalt</p>
+      <p class="col-hex">#1772c8</p>
+      <p class="col-desc">청록과 인디고의 정확한 중간값.<br>차갑고 정밀한 느낌 + 깊이감 동시에</p>
+      <div class="swatch-strip">
+        <div style="background:#0a3a6e"></div>
+        <div style="background:#1050a0"></div>
+        <div style="background:#1772c8"></div>
+        <div style="background:#4a9de0"></div>
+        <div style="background:#d0e9f8"></div>
+      </div>
+    </div>
+
+    <div class="preview-area">
+      <!-- 히어로 -->
+      <div>
+        <div class="preview-section-label">히어로 섹션</div>
+        <div class="mini-hero">
+          <div class="mini-avatar">
+            👤
+            <div class="mini-avatar-glow" style="background:#1772c8"></div>
+          </div>
+          <p class="mini-name">서다희</p>
+          <p class="mini-role" style="color:#1772c8">QA Engineer</p>
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>2년 5개월</strong>경력</div>
+            <div class="mini-stat"><strong>+40</strong>프로젝트</div>
+            <div class="mini-stat"><strong>재직중</strong>상태</div>
+          </div>
+          <div class="mini-contact" style="background:#1772c8">CONTACT ME</div>
+        </div>
+      </div>
+
+      <!-- 탭 네비 -->
+      <div>
+        <div class="preview-section-label">탭 내비게이션</div>
+        <div class="mini-nav">
+          <div class="mini-nav-inner">
+            <div class="mini-tab active" style="--accent:#1772c8; color:#1772c8">Projects</div>
+            <div class="mini-tab">My Skills</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 앞/뒤 -->
+      <div>
+        <div class="preview-section-label">프로젝트 카드 앞면 / 뒷면</div>
+        <div class="mini-card-row">
+          <div class="mini-pcard">
+            <div class="mini-pcard-img">📱</div>
+            <div class="mini-pcard-body">
+              <p class="mini-pcard-title">Nowbar 런칭 검증</p>
+              <p class="mini-pcard-period" style="color:#1772c8">2024.10 ~ 2025.02</p>
+              <p class="mini-pcard-hint" style="color:#1772c8">자세히 보기 →</p>
+            </div>
+          </div>
+          <div class="mini-back-card" style="background: linear-gradient(135deg, #1050a0, #1772c8)">
+            <span class="mini-back-chip">APP</span>
+            <p class="mini-back-ttl">Nowbar 런칭 및 연동 검증</p>
+            <p class="mini-back-li">E2E 검증 완료</p>
+            <p class="mini-back-li">노출/소멸 로직 검증</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 다크모드 -->
+      <div>
+        <div class="preview-section-label">다크모드</div>
+        <div class="dark-preview">
+          <div class="mini-nav" style="margin-bottom:8px">
+            <div class="mini-nav-inner" style="background:rgb(53,53,53); border-bottom-color:rgba(255,255,255,0.2)">
+              <div class="mini-tab" style="color:#1772c8">Projects</div>
+              <div class="mini-tab" style="color:rgba(255,255,255,0.4)">My Skills</div>
+            </div>
+          </div>
+          <div class="mini-card-row">
+            <div class="mini-pcard" style="background:rgb(65,65,65);border-color:rgba(255,255,255,0.15)">
+              <div class="mini-pcard-img" style="background:rgb(80,80,80)">📱</div>
+              <div class="mini-pcard-body" style="background:rgb(60,60,60)">
+                <p class="mini-pcard-title" style="color:#fff">Nowbar 검증</p>
+                <p class="mini-pcard-period" style="color:#4a9de0">2024.10 ~</p>
+              </div>
+            </div>
+            <div class="mini-back-card" style="background: linear-gradient(135deg, #1050a0, #1772c8)">
+              <span class="mini-back-chip">APP</span>
+              <p class="mini-back-ttl">Nowbar 런칭</p>
+              <p class="mini-back-li">E2E 검증</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 배지/CTA -->
+      <div>
+        <div class="preview-section-label">배지 · CTA 버튼</div>
+        <div style="background:#f9fafb;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px">
+          <div class="mini-chip-row">
+            <span class="mini-chip-item" style="background:#1772c8">APP</span>
+            <span class="mini-chip-item" style="background:#1772c8">PC | MO</span>
+            <span class="mini-chip-item" style="background:#0a3a6e">SERVER</span>
+          </div>
+          <div class="mini-cta" style="background:#1772c8">카카오톡으로 연락하기</div>
+          <div style="height:2px; background:#1772c8; border-radius:2px; width:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="apply-btn" style="background:#1772c8" onclick="applyColor(event, '#1772c8', 'Royal Cobalt')">
+      이 색상 적용하기
+    </button>
+  </div>
+
+  <!-- ══ 2. Ocean Blue ══ -->
+  <div class="color-col" id="col-ocean" style="--accent:#0369a1" onclick="selectCol(this)">
+    <div class="col-header" style="background: linear-gradient(135deg, #023d62, #0369a1)">
+      <span class="col-rank">청록 방향</span>
+      <p class="col-name">Ocean Blue</p>
+      <p class="col-hex">#0369a1</p>
+      <p class="col-desc">더 차분하고 무게감 있는 느낌.<br>신뢰·안정감 극대화</p>
+      <div class="swatch-strip">
+        <div style="background:#011f38"></div>
+        <div style="background:#023d62"></div>
+        <div style="background:#0369a1"></div>
+        <div style="background:#38a4d8"></div>
+        <div style="background:#d0eaf7"></div>
+      </div>
+    </div>
+
+    <div class="preview-area">
+      <div>
+        <div class="preview-section-label">히어로 섹션</div>
+        <div class="mini-hero">
+          <div class="mini-avatar">
+            👤
+            <div class="mini-avatar-glow" style="background:#0369a1"></div>
+          </div>
+          <p class="mini-name">서다희</p>
+          <p class="mini-role" style="color:#0369a1">QA Engineer</p>
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>2년 5개월</strong>경력</div>
+            <div class="mini-stat"><strong>+40</strong>프로젝트</div>
+            <div class="mini-stat"><strong>재직중</strong>상태</div>
+          </div>
+          <div class="mini-contact" style="background:#0369a1">CONTACT ME</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">탭 내비게이션</div>
+        <div class="mini-nav">
+          <div class="mini-nav-inner">
+            <div class="mini-tab" style="color:#0369a1">Projects</div>
+            <div class="mini-tab">My Skills</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">프로젝트 카드 앞면 / 뒷면</div>
+        <div class="mini-card-row">
+          <div class="mini-pcard">
+            <div class="mini-pcard-img">📱</div>
+            <div class="mini-pcard-body">
+              <p class="mini-pcard-title">Nowbar 런칭 검증</p>
+              <p class="mini-pcard-period" style="color:#0369a1">2024.10 ~ 2025.02</p>
+              <p class="mini-pcard-hint" style="color:#0369a1">자세히 보기 →</p>
+            </div>
+          </div>
+          <div class="mini-back-card" style="background: linear-gradient(135deg, #023d62, #0369a1)">
+            <span class="mini-back-chip">APP</span>
+            <p class="mini-back-ttl">Nowbar 런칭 및 연동 검증</p>
+            <p class="mini-back-li">E2E 검증 완료</p>
+            <p class="mini-back-li">노출/소멸 로직 검증</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">다크모드</div>
+        <div class="dark-preview">
+          <div class="mini-nav" style="margin-bottom:8px">
+            <div class="mini-nav-inner" style="background:rgb(53,53,53); border-bottom-color:rgba(255,255,255,0.2)">
+              <div class="mini-tab" style="color:#38a4d8">Projects</div>
+              <div class="mini-tab" style="color:rgba(255,255,255,0.4)">My Skills</div>
+            </div>
+          </div>
+          <div class="mini-card-row">
+            <div class="mini-pcard" style="background:rgb(65,65,65);border-color:rgba(255,255,255,0.15)">
+              <div class="mini-pcard-img" style="background:rgb(80,80,80)">📱</div>
+              <div class="mini-pcard-body" style="background:rgb(60,60,60)">
+                <p class="mini-pcard-title" style="color:#fff">Nowbar 검증</p>
+                <p class="mini-pcard-period" style="color:#38a4d8">2024.10 ~</p>
+              </div>
+            </div>
+            <div class="mini-back-card" style="background: linear-gradient(135deg, #023d62, #0369a1)">
+              <span class="mini-back-chip">APP</span>
+              <p class="mini-back-ttl">Nowbar 런칭</p>
+              <p class="mini-back-li">E2E 검증</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">배지 · CTA 버튼</div>
+        <div style="background:#f9fafb;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px">
+          <div class="mini-chip-row">
+            <span class="mini-chip-item" style="background:#0369a1">APP</span>
+            <span class="mini-chip-item" style="background:#0369a1">PC | MO</span>
+            <span class="mini-chip-item" style="background:#023d62">SERVER</span>
+          </div>
+          <div class="mini-cta" style="background:#0369a1">카카오톡으로 연락하기</div>
+          <div style="height:2px; background:#0369a1; border-radius:2px; width:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="apply-btn" style="background:#0369a1" onclick="applyColor(event, '#0369a1', 'Ocean Blue')">
+      이 색상 적용하기
+    </button>
+  </div>
+
+  <!-- ══ 3. Iris Blue ══ -->
+  <div class="color-col" id="col-iris" style="--accent:#2563eb" onclick="selectCol(this)">
+    <div class="col-header" style="background: linear-gradient(135deg, #1a3fb5, #2563eb)">
+      <span class="col-rank">인디고 방향</span>
+      <p class="col-name">Iris Blue</p>
+      <p class="col-hex">#2563eb</p>
+      <p class="col-desc">더 선명하고 활기찬 느낌.<br>현대적·역동적 포트폴리오에 적합</p>
+      <div class="swatch-strip">
+        <div style="background:#0f2370"></div>
+        <div style="background:#1a3fb5"></div>
+        <div style="background:#2563eb"></div>
+        <div style="background:#6c9ef5"></div>
+        <div style="background:#dce8fd"></div>
+      </div>
+    </div>
+
+    <div class="preview-area">
+      <div>
+        <div class="preview-section-label">히어로 섹션</div>
+        <div class="mini-hero">
+          <div class="mini-avatar">
+            👤
+            <div class="mini-avatar-glow" style="background:#2563eb"></div>
+          </div>
+          <p class="mini-name">서다희</p>
+          <p class="mini-role" style="color:#2563eb">QA Engineer</p>
+          <div class="mini-stats">
+            <div class="mini-stat"><strong>2년 5개월</strong>경력</div>
+            <div class="mini-stat"><strong>+40</strong>프로젝트</div>
+            <div class="mini-stat"><strong>재직중</strong>상태</div>
+          </div>
+          <div class="mini-contact" style="background:#2563eb">CONTACT ME</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">탭 내비게이션</div>
+        <div class="mini-nav">
+          <div class="mini-nav-inner">
+            <div class="mini-tab" style="color:#2563eb">Projects</div>
+            <div class="mini-tab">My Skills</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">프로젝트 카드 앞면 / 뒷면</div>
+        <div class="mini-card-row">
+          <div class="mini-pcard">
+            <div class="mini-pcard-img">📱</div>
+            <div class="mini-pcard-body">
+              <p class="mini-pcard-title">Nowbar 런칭 검증</p>
+              <p class="mini-pcard-period" style="color:#2563eb">2024.10 ~ 2025.02</p>
+              <p class="mini-pcard-hint" style="color:#2563eb">자세히 보기 →</p>
+            </div>
+          </div>
+          <div class="mini-back-card" style="background: linear-gradient(135deg, #1a3fb5, #2563eb)">
+            <span class="mini-back-chip">APP</span>
+            <p class="mini-back-ttl">Nowbar 런칭 및 연동 검증</p>
+            <p class="mini-back-li">E2E 검증 완료</p>
+            <p class="mini-back-li">노출/소멸 로직 검증</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">다크모드</div>
+        <div class="dark-preview">
+          <div class="mini-nav" style="margin-bottom:8px">
+            <div class="mini-nav-inner" style="background:rgb(53,53,53); border-bottom-color:rgba(255,255,255,0.2)">
+              <div class="mini-tab" style="color:#6c9ef5">Projects</div>
+              <div class="mini-tab" style="color:rgba(255,255,255,0.4)">My Skills</div>
+            </div>
+          </div>
+          <div class="mini-card-row">
+            <div class="mini-pcard" style="background:rgb(65,65,65);border-color:rgba(255,255,255,0.15)">
+              <div class="mini-pcard-img" style="background:rgb(80,80,80)">📱</div>
+              <div class="mini-pcard-body" style="background:rgb(60,60,60)">
+                <p class="mini-pcard-title" style="color:#fff">Nowbar 검증</p>
+                <p class="mini-pcard-period" style="color:#6c9ef5">2024.10 ~</p>
+              </div>
+            </div>
+            <div class="mini-back-card" style="background: linear-gradient(135deg, #1a3fb5, #2563eb)">
+              <span class="mini-back-chip">APP</span>
+              <p class="mini-back-ttl">Nowbar 런칭</p>
+              <p class="mini-back-li">E2E 검증</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-section-label">배지 · CTA 버튼</div>
+        <div style="background:#f9fafb;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px">
+          <div class="mini-chip-row">
+            <span class="mini-chip-item" style="background:#2563eb">APP</span>
+            <span class="mini-chip-item" style="background:#2563eb">PC | MO</span>
+            <span class="mini-chip-item" style="background:#1a3fb5">SERVER</span>
+          </div>
+          <div class="mini-cta" style="background:#2563eb">카카오톡으로 연락하기</div>
+          <div style="height:2px; background:#2563eb; border-radius:2px; width:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="apply-btn" style="background:#2563eb" onclick="applyColor(event, '#2563eb', 'Iris Blue')">
+      이 색상 적용하기
+    </button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function selectCol(col) {
+    document.querySelectorAll('.color-col').forEach(c => {
+      c.classList.remove('selected');
+      c.style.borderColor = 'transparent';
+    });
+    col.classList.add('selected');
+    col.style.borderColor = getComputedStyle(col).getPropertyValue('--accent').trim();
+  }
+
+  function applyColor(e, hex, name) {
+    e.stopPropagation();
+    const col = e.target.closest('.color-col');
+    selectCol(col);
+
+    const cssText = `:root {\n  --text: #303030;\n  --muted: #888;\n  --line: #dfdfdf;\n  --line-soft: #eee;\n  --blue: ${hex};\n  --bg: #fff;\n  --sns-bg: #eee;\n  --card-bottom: #f7f7f7;\n  --footer-bg: rgb(53, 53, 53);\n  --footer-text: #fff;\n}`;
+
+    navigator.clipboard.writeText(cssText).then(() => {
+      showToast(`${name} (${hex}) 적용 코드가 복사되었습니다 ✓`);
+    }).catch(() => {
+      showToast(`${hex} — styles.css의 --blue 값을 이 색상으로 변경하세요`);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

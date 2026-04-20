@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>서다희_포트폴리오</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrapper light-mod" id="wrapper">
+      <section class="sec01" id="top">
+        <div class="sec-inner">
+          <div class="me">
+            <div class="my-img">
+              <div class="shadow" aria-hidden="true"></div>
+              <div class="my-img-cut">
+                <img
+                  src="./서다희/서다희.png"
+                  width="180"
+                  height="180"
+                  alt="서다희 프로필"
+                />
+              </div>
+            </div>
+            <div class="about-me">
+              <h5>서다희</h5>
+              <p>QA Engineer</p>
+              <p class="about-me__company">우아한형제들 재직중</p>
+            </div>
+          </div>
+          <button type="button" class="mod" id="themeToggle" aria-label="다크·라이트 모드 전환">
+            <span class="mod-icon mod-icon--dark" title="다크모드로 변경">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M21.64 13a1 1 0 0 0-1.05-.14 8.05 8.05 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.28 1 1 0 0 0-.36-1.64Z"
+                />
+              </svg>
+            </span>
+            <span class="mod-icon mod-icon--light" title="라이트모드로 변경">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM11 1h2v3h-2V1Zm0 19h2v3h-2v-3ZM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93ZM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121Zm2.121-14.85 1.414 1.415-2.121 2.121-1.414-1.414 2.121-2.121ZM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121ZM23 11v2h-3v-2h3ZM4 11v2H1v-2h3Z"
+                />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <div class="about-stats">
+          <ul>
+            <li>
+              <h3>경력</h3>
+              <h5>2년 5개월</h5>
+            </li>
+            <li>
+              <h3>학력</h3>
+              <h5>경기대학교</h5>
+            </li>
+            <li>
+              <h3>자격증</h3>
+              <h5>ISTQB CTFL</h5>
+            </li>
+            <li>
+              <h3>주력 분야</h3>
+              <h5>APP<br>WebApp<br>Server</h5>
+            </li>
+          </ul>
+        </div>
+
+        <div class="contact" id="contactShutter" tabindex="0">
+          <div class="contact-track">
+            <ul class="contact-sns" aria-label="문서 다운로드">
+              <li>
+                <a
+                  class="contact-sns__link contact-sns__link--doc"
+                  href="./서다희/이력서_서다희.pdf"
+                  download="이력서_서다희.pdf"
+                >
+                  이력서 PDF
+                </a>
+              </li>
+              <li>
+                <a
+                  class="contact-sns__link contact-sns__link--doc"
+                  href="./서다희/포트폴리오_서다희.pdf"
+                  download="포트폴리오_서다희.pdf"
+                >
+                  포트폴리오 PDF
+                </a>
+              </li>
+            </ul>
+            <p class="contact-cta">
+              <span class="contact-cta__text">ABOUT ME</span>
+              <span class="contact-cta__hint" aria-hidden="true">↓</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec02">
+        <nav class="sub-nav">
+          <ul class="nav-tabs is-projects" id="navTabs" role="tablist">
+            <li id="tab-projects" role="tab" aria-selected="true" tabindex="0" data-panel="projects">
+              Projects
+            </li>
+            <li id="tab-skills" role="tab" aria-selected="false" tabindex="0" data-panel="skills">
+              My Skills
+            </li>
+          </ul>
+        </nav>
+
+        <div
+          class="panel"
+          id="section-projects"
+          role="region"
+          aria-labelledby="tab-projects"
+        >
+          <div class="contents-line">
+            <div class="inner my-projects">
+              <div class="banner">
+                <ul class="wing" id="clientWing">
+                  <li class="current wing-branch" data-target="client-woowabros">
+                    <p
+                      class="wing-branch__label"
+                      role="button"
+                      tabindex="0"
+                      aria-expanded="true"
+                      aria-controls="wing-woowa-sub"
+                    >
+                      우아한형제들
+                    </p>
+                    <ul class="wing-branch__sub" id="wing-woowa-sub">
+                      <li>
+                        <button type="button" class="wing-anchor-btn" data-anchor="woowabros-app">
+                          주문 QA
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" class="wing-anchor-btn" data-anchor="woowabros-baeminclub">
+                          공통 QA
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" class="wing-anchor-btn" data-anchor="woowabros-coupon">
+                          코어 &amp; 통합서비스플랫폼 QA
+                        </button>
+                      </li>
+                    </ul>
+                  </li>
+                  <li data-target="client-igs"><p>IGS</p></li>
+                  <li data-target="client-bootcamp"><p>국비지원 풀스텍 과정</p></li>
+                </ul>
+                <a class="top-btn" href="#top"><p>맨 위로</p></a>
+              </div>
+              <div class="contents" id="portfolioMount"></div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="panel panel-skills"
+          id="section-skills"
+          role="region"
+          aria-labelledby="tab-skills"
+        >
+          <div class="inner my-skill">
+            <div class="skill-marquee" aria-hidden="true">
+              <div class="marquee-row marquee-row--left">
+                <div class="marquee-track" id="skillMarqueeTrack"></div>
+              </div>
+            </div>
+
+            <div class="skill-wrap">
+              <div class="icons icons-skills">
+                <h1>SKILLS</h1>
+                <ul class="skill-list" id="skillListCore"></ul>
+              </div>
+              <div class="icons icons-tools">
+                <h1>TOOLS</h1>
+                <ul class="skill-list" id="skillListTools"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing is-hidden" id="closingWidget" aria-label="연락처 안내">
+        <div class="closing-panel" id="closingPanel">
+          <div class="closing-header">
+            <h5>방문해 주셔서 감사합니다</h5>
+            <button type="button" class="closing-close" id="closingClose" aria-label="접기 (아이콘으로 표시)">
+              ✕
+            </button>
+          </div>
+          <div class="closing-body">
+            <p>연락처 : 010-9232-6691</p>
+            <p>이메일 : iiuu21700@gmail.com</p>
+            <a class="closing-cta" href="./서다희/이력서_서다희.pdf" download="이력서_서다희.pdf">이력서 PDF</a>
+            <a class="closing-cta" href="./서다희/포트폴리오_서다희.pdf" download="포트폴리오_서다희.pdf">포트폴리오 PDF</a>
+          </div>
+        </div>
+        <button type="button" class="closing-fab" id="closingFab" aria-label="연락처 카드 펼치기" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <path d="m22 6-10 7L2 6" />
+          </svg>
+        </button>
+      </section>
+
+      <footer>
+        <a class="footer-top" href="#top">맨 위로</a>
+        <p>© <span id="year"></span> Dahee Seo. All rights reserved.</p>
+      </footer>
+    </div>
+
+    <!-- 프로젝트 칩 툴팁 원본: data-tooltip-template 값과 id tooltip-tpl-{값} 으로 연결 -->
+    <template id="tooltip-tpl-app">
+      <div class="device-tooltip" role="tooltip">
+        <p class="device-tooltip__lead">APP,WebApp,Server 구분</p>
+        <p class="device-tooltip__sub">App - 프론트 영역 및 심사 전 Smoke, 결제테스트 진행
+WebApp - 앱지면에 노출되는 프론트 검증
+Server - Postman을 이용한 API 검증</p>
+      </div>
+    </template>
+    <template id="tooltip-tpl-pc-mo">
+      <div class="device-tooltip" role="tooltip">
+        <p class="device-tooltip__lead">PC와 모바일 버전이 따로 작업되어 있습니다</p>
+        <p class="device-tooltip__sub">
+          바로가기 버튼은 PC환경에선 PC로, 모바일 환경에선 모바일 페이지로 연결됩니다
+        </p>
+      </div>
+    </template>
+
+    <script src="portfolio-data.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

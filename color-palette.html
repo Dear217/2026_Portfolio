@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>컬러 팔레트 추천 — QA 포트폴리오</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root { --radius: 12px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, system-ui, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      font-size: 14px;
+    }
+
+    /* ── 헤더 ── */
+    .page-header {
+      background: #1a1a2e;
+      padding: 48px 32px 40px;
+      text-align: center;
+      color: #fff;
+    }
+    .page-header h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 32px); font-weight: 700; }
+    .page-header p  { margin: 0; color: #94a3b8; font-size: 14px; }
+
+    /* ── 안내 배너 ── */
+    .tip-bar {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 24px;
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .tip-bar strong { color: #1a1a2e; }
+
+    /* ── 현재 색상 표시 ── */
+    .current-section {
+      max-width: 1120px;
+      margin: 40px auto 0;
+      padding: 0 24px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin: 0 0 14px;
+    }
+    .current-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 8px 16px 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .chip-dot {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+    }
+
+    /* ── 팔레트 그리드 ── */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      max-width: 1120px;
+      margin: 28px auto 60px;
+      padding: 0 24px;
+    }
+
+    /* ── 팔레트 카드 ── */
+    .palette-card {
+      background: #fff;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      position: relative;
+    }
+    .palette-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+    }
+    .palette-card.selected {
+      box-shadow: 0 0 0 3px currentColor, 0 12px 32px rgba(0,0,0,0.12);
+    }
+
+    /* ── 카드 헤더 (컬러 스트립) ── */
+    .palette-header {
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .palette-meta h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .palette-meta .palette-sub {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .palette-tag {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* ── 컬러 스와치 행 ── */
+    .swatch-row {
+      display: flex;
+      gap: 0;
+      padding: 0 20px;
+      margin-bottom: 16px;
+    }
+    .swatch {
+      flex: 1;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swatch:first-child { border-radius: 8px 0 0 8px; }
+    .swatch:last-child  { border-radius: 0 8px 8px 0; }
+    .swatch span { font-size: 9px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.7; }
+
+    /* ── UI 프리뷰 ── */
+    .ui-preview {
+      padding: 0 20px 20px;
+    }
+    .preview-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .preview-block {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 미니 카드 프리뷰 */
+    .mini-cards {
+      display: flex;
+      gap: 8px;
+    }
+    .mini-card {
+      flex: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+    .mini-img {
+      height: 50px;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .mini-content {
+      padding: 6px 8px;
+      background: #f3f4f6;
+    }
+    .mini-title {
+      height: 6px;
+      border-radius: 3px;
+      background: #d1d5db;
+      margin-bottom: 4px;
+      width: 75%;
+    }
+    .mini-period { font-size: 9px; color: #9ca3af; }
+
+    /* 미니 뒷면 */
+    .mini-back {
+      flex: 1;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #fff;
+    }
+    .mini-chip {
+      font-size: 8px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 2px 6px;
+      align-self: flex-start;
+    }
+    .mini-back-title {
+      height: 5px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 3px;
+      width: 80%;
+    }
+    .mini-back-line {
+      height: 4px;
+      background: rgba(255,255,255,0.35);
+      border-radius: 2px;
+    }
+
+    /* 미니 UI 요소들 */
+    .mini-ui-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .mini-tab-active {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: #fff;
+    }
+    .mini-tab-inactive {
+      font-size: 10px;
+      color: #9ca3af;
+      padding: 4px 10px;
+    }
+    .mini-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .mini-btn {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 6px;
+      color: #fff;
+      display: inline-block;
+    }
+    .mini-underline {
+      height: 3px;
+      width: 60px;
+      border-radius: 2px;
+    }
+
+    /* ── 성격 설명 ── */
+    .keyword-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 0 20px 18px;
+    }
+    .kw {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    /* ── 추천 배지 ── */
+    .recommend-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* ── 적용 버튼 ── */
+    .apply-btn {
+      display: block;
+      width: calc(100% - 40px);
+      margin: 0 20px 20px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .apply-btn:hover { opacity: 0.88; transform: scale(0.99); }
+    .apply-btn:active { transform: scale(0.97); }
+
+    /* ── 하단 안내 ── */
+    .guide-section {
+      max-width: 1120px;
+      margin: 0 auto 60px;
+      padding: 0 24px;
+    }
+    .guide-box {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .guide-box h3 { margin: 0 0 16px; font-size: 15px; font-weight: 700; }
+    .guide-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .guide-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+    .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #1a1a2e;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .code-block {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 12px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      color: #374151;
+      line-height: 1.8;
+    }
+    .code-block .hl { color: #7c3aed; font-weight: 700; }
+    .code-block .val { color: #0891b2; }
+    .code-block .comment { color: #9ca3af; }
+
+    /* 적용 결과 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a1a2e;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>QA 포트폴리오 컬러 팔레트 추천</h1>
+  <p>각 팔레트를 클릭하면 CSS 변수 코드가 자동 복사됩니다</p>
+</div>
+
+<div class="tip-bar">
+  <strong>현재 색상:</strong> Blue #3584f9 &nbsp;→&nbsp; 아래 5가지 대안 중 QA 엔지니어 이미지에 더 잘 맞는 컬러를 선택해보세요
+</div>
+
+<!-- 팔레트 그리드 -->
+<div class="palette-grid" id="paletteGrid">
+
+  <!-- 1. Slate Teal -->
+  <div class="palette-card" data-palette="teal" onclick="selectPalette(this)">
+    <div class="recommend-badge">⭐ 1순위 추천</div>
+    <div class="palette-header">
+      <div class="palette-meta">
+        <h3 style="color:#0d9488">Slate Teal</h3>
+        <div class="palette-sub">#0d9488 · 청록 계열</div>
+      </div>
+      <span class="palette-tag" style="background:#f0fdf4;color:#065f46">신뢰 · 정밀</span>
+    </div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#134e4a"><span style="color:#fff">Deep</span></div>
+      <div class="swatch" style="background:#0d9488"><span style="color:#fff">Main</span></div>
+      <div class="swatch" style="background:#14b8a6"><span style="color:#fff">Bright</span></div>
+      <div class="swatch" style="background:#99f6e4"><span style="color:#0d9488">Light</span></div>
+      <div class="swatch" style="background:#f0fdf4"><span style="color:#0d9488">BG</span></div>
+    </div>
+    <div class="ui-preview">
+      <div class="preview-label">UI 미리보기</div>
+      <div class="preview-block">
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-img" style="background:#e6fffa">🧪</div>
+            <div class="mini-content" style="background:#f9fafb">
+              <div class="mini-title"></div>
+              <div class="mini-period" style="color:#0d9488">2024.10 ~ 2025.02</div>
+            </div>
+          </div>
+          <div class="mini-back" style="background:linear-gradient(135deg,#0d9488,#0891b2)">
+            <span class="mini-chip">APP</span>
+            <div class="mini-back-title"></div>
+            <div class="mini-back-line" style="width:65%"></div>
+            <div class="mini-back-line" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-tab-active" style="background:#0d9488">Projects</span>
+          <span class="mini-tab-inactive">My Skills</span>
+          <div class="mini-underline" style="background:#0d9488"></div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-badge" style="background:#0d9488">APP</span>
+          <span class="mini-btn" style="background:#0d9488">CONTACT ME</span>
+          <span class="mini-btn" style="background:#134e4a">카카오톡으로 연락하기</span>
+        </div>
+      </div>
+    </div>
+    <div class="keyword-row">
+      <span class="kw">🔍 정밀함</span>
+      <span class="kw">✅ 신뢰</span>
+      <span class="kw">🧪 테크니컬</span>
+      <span class="kw">💎 세련됨</span>
+      <span class="kw">🌿 신선함</span>
+    </div>
+    <button class="apply-btn" style="background:#0d9488" onclick="copyCSS(event, 'teal')">이 색상 CSS 복사하기</button>
+  </div>
+
+  <!-- 2. Deep Indigo -->
+  <div class="palette-card" data-palette="indigo" onclick="selectPalette(this)">
+    <div class="palette-header">
+      <div class="palette-meta">
+        <h3 style="color:#4f46e5">Deep Indigo</h3>
+        <div class="palette-sub">#4f46e5 · 인디고 계열</div>
+      </div>
+      <span class="palette-tag" style="background:#eef2ff;color:#3730a3">전문성 · 깊이</span>
+    </div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#312e81"><span style="color:#fff">Deep</span></div>
+      <div class="swatch" style="background:#4f46e5"><span style="color:#fff">Main</span></div>
+      <div class="swatch" style="background:#6366f1"><span style="color:#fff">Bright</span></div>
+      <div class="swatch" style="background:#c7d2fe"><span style="color:#4338ca">Light</span></div>
+      <div class="swatch" style="background:#eef2ff"><span style="color:#4338ca">BG</span></div>
+    </div>
+    <div class="ui-preview">
+      <div class="preview-label">UI 미리보기</div>
+      <div class="preview-block">
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-img" style="background:#eef2ff">🧪</div>
+            <div class="mini-content" style="background:#f9fafb">
+              <div class="mini-title"></div>
+              <div class="mini-period" style="color:#4f46e5">2024.10 ~ 2025.02</div>
+            </div>
+          </div>
+          <div class="mini-back" style="background:linear-gradient(135deg,#4f46e5,#6366f1)">
+            <span class="mini-chip">APP</span>
+            <div class="mini-back-title"></div>
+            <div class="mini-back-line" style="width:65%"></div>
+            <div class="mini-back-line" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-tab-active" style="background:#4f46e5">Projects</span>
+          <span class="mini-tab-inactive">My Skills</span>
+          <div class="mini-underline" style="background:#4f46e5"></div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-badge" style="background:#4f46e5">APP</span>
+          <span class="mini-btn" style="background:#4f46e5">CONTACT ME</span>
+          <span class="mini-btn" style="background:#312e81">카카오톡으로 연락하기</span>
+        </div>
+      </div>
+    </div>
+    <div class="keyword-row">
+      <span class="kw">🎓 전문성</span>
+      <span class="kw">🌌 깊이감</span>
+      <span class="kw">💡 분석적</span>
+      <span class="kw">🏆 권위</span>
+    </div>
+    <button class="apply-btn" style="background:#4f46e5" onclick="copyCSS(event, 'indigo')">이 색상 CSS 복사하기</button>
+  </div>
+
+  <!-- 3. Charcoal + Lime (배민 느낌) -->
+  <div class="palette-card" data-palette="lime" onclick="selectPalette(this)">
+    <div class="recommend-badge" style="background:#fef9c3;color:#713f12">⭐ 2순위 추천</div>
+    <div class="palette-header">
+      <div class="palette-meta">
+        <h3 style="color:#65a30d">Forest Lime</h3>
+        <div class="palette-sub">#65a30d · 라임 그린 계열</div>
+      </div>
+      <span class="palette-tag" style="background:#f7fee7;color:#365314">품질 · 성장</span>
+    </div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#1a2e05"><span style="color:#fff">Deep</span></div>
+      <div class="swatch" style="background:#3f6212"><span style="color:#fff">Dark</span></div>
+      <div class="swatch" style="background:#65a30d"><span style="color:#fff">Main</span></div>
+      <div class="swatch" style="background:#a3e635"><span style="color:#365314">Bright</span></div>
+      <div class="swatch" style="background:#f7fee7"><span style="color:#3f6212">BG</span></div>
+    </div>
+    <div class="ui-preview">
+      <div class="preview-label">UI 미리보기</div>
+      <div class="preview-block">
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-img" style="background:#f7fee7">🧪</div>
+            <div class="mini-content" style="background:#f9fafb">
+              <div class="mini-title"></div>
+              <div class="mini-period" style="color:#65a30d">2024.10 ~ 2025.02</div>
+            </div>
+          </div>
+          <div class="mini-back" style="background:linear-gradient(135deg,#3f6212,#65a30d)">
+            <span class="mini-chip">APP</span>
+            <div class="mini-back-title"></div>
+            <div class="mini-back-line" style="width:65%"></div>
+            <div class="mini-back-line" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-tab-active" style="background:#65a30d">Projects</span>
+          <span class="mini-tab-inactive">My Skills</span>
+          <div class="mini-underline" style="background:#65a30d"></div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-badge" style="background:#65a30d">APP</span>
+          <span class="mini-btn" style="background:#65a30d">CONTACT ME</span>
+          <span class="mini-btn" style="background:#3f6212">카카오톡으로 연락하기</span>
+        </div>
+      </div>
+    </div>
+    <div class="keyword-row">
+      <span class="kw">📈 성장</span>
+      <span class="kw">✅ 품질보증</span>
+      <span class="kw">🌱 신선함</span>
+      <span class="kw">⚡ 활력</span>
+    </div>
+    <button class="apply-btn" style="background:#65a30d" onclick="copyCSS(event, 'lime')">이 색상 CSS 복사하기</button>
+  </div>
+
+  <!-- 4. Warm Amber -->
+  <div class="palette-card" data-palette="amber" onclick="selectPalette(this)">
+    <div class="palette-header">
+      <div class="palette-meta">
+        <h3 style="color:#d97706">Warm Amber</h3>
+        <div class="palette-sub">#d97706 · 앰버 계열</div>
+      </div>
+      <span class="palette-tag" style="background:#fffbeb;color:#92400e">에너지 · 자신감</span>
+    </div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#78350f"><span style="color:#fff">Deep</span></div>
+      <div class="swatch" style="background:#b45309"><span style="color:#fff">Dark</span></div>
+      <div class="swatch" style="background:#d97706"><span style="color:#fff">Main</span></div>
+      <div class="swatch" style="background:#fcd34d"><span style="color:#92400e">Bright</span></div>
+      <div class="swatch" style="background:#fffbeb"><span style="color:#92400e">BG</span></div>
+    </div>
+    <div class="ui-preview">
+      <div class="preview-label">UI 미리보기</div>
+      <div class="preview-block">
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-img" style="background:#fffbeb">🧪</div>
+            <div class="mini-content" style="background:#f9fafb">
+              <div class="mini-title"></div>
+              <div class="mini-period" style="color:#d97706">2024.10 ~ 2025.02</div>
+            </div>
+          </div>
+          <div class="mini-back" style="background:linear-gradient(135deg,#b45309,#d97706)">
+            <span class="mini-chip">APP</span>
+            <div class="mini-back-title"></div>
+            <div class="mini-back-line" style="width:65%"></div>
+            <div class="mini-back-line" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-tab-active" style="background:#d97706">Projects</span>
+          <span class="mini-tab-inactive">My Skills</span>
+          <div class="mini-underline" style="background:#d97706"></div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-badge" style="background:#d97706">APP</span>
+          <span class="mini-btn" style="background:#d97706">CONTACT ME</span>
+          <span class="mini-btn" style="background:#78350f">카카오톡으로 연락하기</span>
+        </div>
+      </div>
+    </div>
+    <div class="keyword-row">
+      <span class="kw">🔥 에너지</span>
+      <span class="kw">💪 자신감</span>
+      <span class="kw">🎯 집중력</span>
+      <span class="kw">✨ 개성</span>
+    </div>
+    <button class="apply-btn" style="background:#d97706" onclick="copyCSS(event, 'amber')">이 색상 CSS 복사하기</button>
+  </div>
+
+  <!-- 5. Slate Rose -->
+  <div class="palette-card" data-palette="rose" onclick="selectPalette(this)">
+    <div class="palette-header">
+      <div class="palette-meta">
+        <h3 style="color:#e11d48">Slate Rose</h3>
+        <div class="palette-sub">#e11d48 · 로즈 계열</div>
+      </div>
+      <span class="palette-tag" style="background:#fff1f2;color:#9f1239">대담함 · 기억됨</span>
+    </div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#881337"><span style="color:#fff">Deep</span></div>
+      <div class="swatch" style="background:#be123c"><span style="color:#fff">Dark</span></div>
+      <div class="swatch" style="background:#e11d48"><span style="color:#fff">Main</span></div>
+      <div class="swatch" style="background:#fda4af"><span style="color:#9f1239">Bright</span></div>
+      <div class="swatch" style="background:#fff1f2"><span style="color:#9f1239">BG</span></div>
+    </div>
+    <div class="ui-preview">
+      <div class="preview-label">UI 미리보기</div>
+      <div class="preview-block">
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-img" style="background:#fff1f2">🧪</div>
+            <div class="mini-content" style="background:#f9fafb">
+              <div class="mini-title"></div>
+              <div class="mini-period" style="color:#e11d48">2024.10 ~ 2025.02</div>
+            </div>
+          </div>
+          <div class="mini-back" style="background:linear-gradient(135deg,#be123c,#e11d48)">
+            <span class="mini-chip">APP</span>
+            <div class="mini-back-title"></div>
+            <div class="mini-back-line" style="width:65%"></div>
+            <div class="mini-back-line" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-tab-active" style="background:#e11d48">Projects</span>
+          <span class="mini-tab-inactive">My Skills</span>
+          <div class="mini-underline" style="background:#e11d48"></div>
+        </div>
+        <div class="mini-ui-row">
+          <span class="mini-badge" style="background:#e11d48">APP</span>
+          <span class="mini-btn" style="background:#e11d48">CONTACT ME</span>
+          <span class="mini-btn" style="background:#881337">카카오톡으로 연락하기</span>
+        </div>
+      </div>
+    </div>
+    <div class="keyword-row">
+      <span class="kw">💫 기억됨</span>
+      <span class="kw">🎨 개성</span>
+      <span class="kw">⚡ 강렬함</span>
+      <span class="kw">🏅 당당함</span>
+    </div>
+    <button class="apply-btn" style="background:#e11d48" onclick="copyCSS(event, 'rose')">이 색상 CSS 복사하기</button>
+  </div>
+
+</div>
+
+<!-- 적용 가이드 -->
+<div class="guide-section">
+  <div class="guide-box">
+    <h3>🔧 선택한 색상을 포트폴리오에 적용하는 방법</h3>
+    <ul class="guide-steps">
+      <li>
+        <span class="step-num">1</span>
+        <span>위 팔레트에서 원하는 색상의 <strong>"CSS 복사하기"</strong> 버튼을 클릭합니다</span>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <span><code>styles.css</code> 파일 최상단의 <code>:root { ... }</code> 블록을 아래 코드로 교체합니다</span>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <span>다크모드도 자동 적용됩니다 — <code>.wrapper.dark-mod</code> 변수는 변경 불필요</span>
+      </li>
+    </ul>
+    <div class="code-block" id="codePreview">
+<span class="comment">/* styles.css :root 블록을 선택한 팔레트로 교체하세요 */</span>
+<br/>
+<span class="hl">:root</span> {
+  <span class="comment">/* ← 색상을 선택하면 코드가 여기 나타납니다 */</span>
+}
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">클립보드에 복사되었습니다 ✓</div>
+
+<script>
+  const CSS_MAP = {
+    teal: `--text: #303030;
+  --muted: #888;
+  --line: #dfdfdf;
+  --line-soft: #eee;
+  --blue: #0d9488;
+  --bg: #fff;
+  --sns-bg: #eee;
+  --card-bottom: #f7f7f7;
+  --footer-bg: rgb(53, 53, 53);
+  --footer-text: #fff;`,
+
+    indigo: `--text: #303030;
+  --muted: #888;
+  --line: #dfdfdf;
+  --line-soft: #eee;
+  --blue: #4f46e5;
+  --bg: #fff;
+  --sns-bg: #eee;
+  --card-bottom: #f7f7f7;
+  --footer-bg: rgb(53, 53, 53);
+  --footer-text: #fff;`,
+
+    lime: `--text: #303030;
+  --muted: #888;
+  --line: #dfdfdf;
+  --line-soft: #eee;
+  --blue: #65a30d;
+  --bg: #fff;
+  --sns-bg: #eee;
+  --card-bottom: #f7f7f7;
+  --footer-bg: rgb(53, 53, 53);
+  --footer-text: #fff;`,
+
+    amber: `--text: #303030;
+  --muted: #888;
+  --line: #dfdfdf;
+  --line-soft: #eee;
+  --blue: #d97706;
+  --bg: #fff;
+  --sns-bg: #eee;
+  --card-bottom: #f7f7f7;
+  --footer-bg: rgb(53, 53, 53);
+  --footer-text: #fff;`,
+
+    rose: `--text: #303030;
+  --muted: #888;
+  --line: #dfdfdf;
+  --line-soft: #eee;
+  --blue: #e11d48;
+  --bg: #fff;
+  --sns-bg: #eee;
+  --card-bottom: #f7f7f7;
+  --footer-bg: rgb(53, 53, 53);
+  --footer-text: #fff;`,
+  };
+
+  const PALETTE_NAMES = {
+    teal:   'Slate Teal (#0d9488)',
+    indigo: 'Deep Indigo (#4f46e5)',
+    lime:   'Forest Lime (#65a30d)',
+    amber:  'Warm Amber (#d97706)',
+    rose:   'Slate Rose (#e11d48)',
+  };
+
+  const CODE_PREVIEW = {
+    teal:   '#0d9488',
+    indigo: '#4f46e5',
+    lime:   '#65a30d',
+    amber:  '#d97706',
+    rose:   '#e11d48',
+  };
+
+  function selectPalette(card) {
+    document.querySelectorAll('.palette-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const palette = card.dataset.palette;
+    const color = CODE_PREVIEW[palette];
+    card.style.borderColor = color;
+    card.style.color = color;
+    updateCodePreview(palette);
+  }
+
+  function updateCodePreview(palette) {
+    const color = CODE_PREVIEW[palette];
+    const el = document.getElementById('codePreview');
+    el.innerHTML = `<span class="comment">/* styles.css의 :root { ... } 블록을 아래로 교체하세요 */</span>
+<br/>
+<span class="hl">:root</span> {
+  --text: <span class="val">#303030</span>;
+  --muted: <span class="val">#888</span>;
+  --line: <span class="val">#dfdfdf</span>;
+  --line-soft: <span class="val">#eee</span>;
+  <span class="hl">--blue: <span class="val">${color}</span>;</span>  <span class="comment">← 이 줄만 바꾸면 됩니다</span>
+  --bg: <span class="val">#fff</span>;
+  --sns-bg: <span class="val">#eee</span>;
+  --card-bottom: <span class="val">#f7f7f7</span>;
+  --footer-bg: <span class="val">rgb(53, 53, 53)</span>;
+  --footer-text: <span class="val">#fff</span>;
+}`;
+  }
+
+  function copyCSS(e, palette) {
+    e.stopPropagation();
+    const card = e.target.closest('.palette-card');
+    selectPalette(card);
+
+    const color = CODE_PREVIEW[palette];
+    const cssText = `:root {\n  ${CSS_MAP[palette]}\n}`;
+
+    navigator.clipboard.writeText(cssText).then(() => {
+      showToast(`${PALETTE_NAMES[palette]} 복사 완료!`);
+    }).catch(() => {
+      showToast('복사 실패 — 코드 블록에서 직접 복사해주세요');
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
